@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Krypcode Desktop</title>
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- ── Header ── -->
+    <header class="app-header">
+      <div class="header-left">
+        <h1 class="app-title">Krypcode <span class="app-title-sub">Desktop</span></h1>
+        <p class="app-tagline">Offline · No network · No storage</p>
+      </div>
+    </header>
+
+    <!-- ── Body: Main + Thread Sidebar ── -->
+    <div class="app-body">
+
+      <!-- LEFT: Main Area -->
+      <main class="main-area">
+
+        <!-- Tab Navigation -->
+        <nav class="tab-nav">
+          <button class="tab-btn active" data-tab="generate">
+            <span class="tab-icon">⬡</span> Generate
+          </button>
+          <button class="tab-btn" data-tab="builder">
+            <span class="tab-icon">✎</span> Builder
+          </button>
+          <button class="tab-btn" data-tab="translate">
+            <span class="tab-icon">⇄</span> Translate
+          </button>
+        </nav>
+
+        <!-- ══ GENERATE TAB ══ -->
+        <div class="tab-content active" id="tab-generate">
+          <div class="empty-state" id="gen-empty">
+            <div class="empty-icon">⬡</div>
+            <p>Click <strong>Generate</strong> to create a random Cipher Map</p>
+          </div>
+
+          <div class="cipher-map-display" id="gen-map-display" style="display:none">
+            <div class="section-label">Cipher Map</div>
+            <div class="cipher-grid" id="gen-cipher-grid"></div>
+          </div>
+
+          <div class="action-row">
+            <button class="btn btn-primary" id="gen-new-btn">Generate New</button>
+            <button class="btn btn-secondary" id="gen-save-svg-btn" disabled>Save as Image</button>
+            <button class="btn btn-secondary" id="gen-save-json-btn" disabled>Save as JSON</button>
+          </div>
+
+          <div class="encrypt-section" id="gen-encrypt-section" style="display:none">
+            <div class="section-label">Encrypt with this map</div>
+            <div class="form-group">
+              <label for="gen-plaintext">Message</label>
+              <textarea id="gen-plaintext" rows="4" placeholder="Type your secret message here (English & numbers only)..."></textarea>
+              <p class="hint">English letters, numbers, and common punctuation only.</p>
+            </div>
+            <button class="btn btn-primary" id="gen-encrypt-btn">Encrypt</button>
+
+            <div class="result-box" id="gen-result" style="display:none">
+              <div class="section-label">Encrypted Output</div>
+              <div class="output-text" id="gen-encrypted-output"></div>
+              <div class="result-actions">
+                <button class="btn btn-tertiary" id="gen-copy-btn">Copy</button>
+                <button class="btn btn-secondary btn-small" id="gen-add-thread-btn">+ Add to Thread</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ BUILDER TAB ══ -->
+        <div class="tab-content" id="tab-builder">
+          <p class="builder-desc">
+            Define a unique code for each character. Codes must be 2–4 characters (lowercase letters and digits only), and each must be unique.
+          </p>
+
+          <div class="builder-actions">
+            <button class="btn btn-small btn-secondary" id="cb-random-fill">Random Fill (Empty)</button>
+            <button class="btn btn-small btn-tertiary" id="cb-random-all">Randomize All</button>
+            <button class="btn btn-small btn-tertiary" id="cb-reset">Reset All</button>
+          </div>
+
+          <div class="builder-grid" id="cb-grid"></div>
+          <div class="validation-msg" id="cb-validation"></div>
+
+          <div class="action-row">
+            <button class="btn btn-primary btn-inactive" id="cb-proceed-btn">Proceed to Encrypt</button>
+          </div>
+
+          <div class="encrypt-section" id="cb-encrypt-section" style="display:none">
+            <div class="section-label">Encrypt with your custom map</div>
+            <div class="form-group">
+              <label for="cb-plaintext">Message</label>
+              <textarea id="cb-plaintext" rows="4" placeholder="Type your secret message here..."></textarea>
+            </div>
+            <div class="action-row">
+              <button class="btn btn-primary" id="cb-encrypt-btn">Encrypt</button>
+              <button class="btn btn-secondary" id="cb-save-svg-btn">Save Map as Image</button>
+              <button class="btn btn-secondary" id="cb-save-json-btn">Save Map as JSON</button>
+              <button class="btn btn-tertiary" id="cb-back-btn">← Back</button>
+            </div>
+
+            <div class="result-box" id="cb-result" style="display:none">
+              <div class="section-label">Encrypted Output</div>
+              <div class="output-text" id="cb-encrypted-output"></div>
+              <div class="result-actions">
+                <button class="btn btn-tertiary" id="cb-copy-btn">Copy</button>
+                <button class="btn btn-secondary btn-small" id="cb-add-thread-btn">+ Add to Thread</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ TRANSLATE TAB ══ -->
+        <div class="tab-content" id="tab-translate">
+          <p class="builder-desc">
+            Upload or paste a Cipher Map (JSON), then paste the encrypted text to decode it.
+          </p>
+
+          <div class="section-label">Cipher Map</div>
+          <div class="action-row" style="margin-bottom:1rem">
+            <button class="btn btn-secondary" id="tr-upload-btn">Upload JSON File</button>
+            <span class="or-divider">or paste below</span>
+          </div>
+          <div class="form-group">
+            <textarea id="tr-map-input" rows="3" placeholder='{"A":"x7k","B":"m2","C":"qp9f",...}'></textarea>
+          </div>
+          <div class="validation-msg" id="tr-map-status"></div>
+
+          <div class="section-label">Encrypted Text</div>
+          <div class="form-group">
+            <textarea id="tr-encoded-input" rows="5" placeholder="Paste the encrypted text here..."></textarea>
+          </div>
+
+          <button class="btn btn-primary" id="tr-translate-btn" disabled>Translate</button>
+
+          <div class="result-box" id="tr-result" style="display:none">
+            <div class="section-label">Decoded Result</div>
+            <div class="output-text" id="tr-decoded-output"></div>
+            <button class="btn btn-tertiary" id="tr-copy-btn">Copy</button>
+          </div>
+        </div>
+
+      </main>
+
+      <!-- RIGHT: Thread Sidebar -->
+      <aside class="thread-sidebar">
+        <div class="thread-header">
+          <span class="thread-title">Thread</span>
+          <span class="thread-count" id="thread-count">0</span>
+        </div>
+
+        <div class="thread-list" id="thread-list">
+          <div class="thread-empty" id="thread-empty">
+            <p>Encrypted messages will appear here</p>
+          </div>
+        </div>
+
+        <div class="thread-footer">
+          <button class="btn btn-secondary btn-small" id="thread-save-btn" disabled>Save Thread</button>
+          <button class="btn btn-tertiary btn-small" id="thread-clear-btn" disabled>Clear All</button>
+        </div>
+      </aside>
+
+    </div><!-- /.app-body -->
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <span>Krypcode Desktop</span>
+      <span class="dot"></span>
+      <span>100% Offline</span>
+      <span class="dot"></span>
+      <span>No data leaves this device</span>
+    </footer>
+
+  </div><!-- /.app-shell -->
+
+  <script src="js/app.js"></script>
+</body>
+</html>
