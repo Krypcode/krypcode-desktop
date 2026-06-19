@@ -1,0 +1,45 @@
+name: Build Windows Installer
+
+on:
+  push:
+    tags: ['v*']           # Trigger on version tags (v1.0.0, etc.)
+  workflow_dispatch:        # Manual trigger from GitHub UI
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pywebview==5.3.2 pyinstaller bottle proxy_tools
+
+      - name: Build with PyInstaller
+        run: |
+          pyinstaller build_windows.spec
+
+      - name: Verify build output
+        run: |
+          if (Test-Path "dist/Krypcode/Krypcode.exe") {
+            $size = (Get-Item "dist/Krypcode/Krypcode.exe").Length
+            Write-Host "✅ Krypcode.exe built successfully ($([math]::Round($size/1MB, 1)) MB)"
+          } else {
+            Write-Error "❌ Build failed: Krypcode.exe not found"
+            exit 1
+          }
+
+      - name: Upload Windows build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Krypcode-Windows
+          path: dist/Krypcode/
+          retention-days: 30

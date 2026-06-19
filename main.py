@@ -38,12 +38,16 @@ def _resolve_base_dir() -> str:
     """Return the directory that contains ui/ and assets/.
 
     - Normal run (python main.py):  same dir as this file.
+    - PyInstaller (--onedir):       sys._MEIPASS
     - py2app .app bundle:           Contents/Resources/
       sys.executable → .../Krypcode.app/Contents/MacOS/Krypcode
       Resources  →    .../Krypcode.app/Contents/Resources/
     """
     if getattr(sys, "frozen", False):
-        # Inside a py2app bundle — resources are in ../Resources relative to
+        if hasattr(sys, "_MEIPASS"):
+            # PyInstaller bundle (onedir or onefile)
+            return sys._MEIPASS
+        # py2app bundle — resources are in ../Resources relative to
         # the MacOS launcher binary.
         return os.path.normpath(
             os.path.join(os.path.dirname(sys.executable), "..", "Resources")
