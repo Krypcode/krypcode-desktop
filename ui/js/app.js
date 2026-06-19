@@ -135,6 +135,10 @@ document.getElementById("thread-save-btn").addEventListener("click", async () =>
 
 document.getElementById("thread-clear-btn").addEventListener("click", () => {
   if (thread.length === 0) return;
+  const confirmed = window.confirm(
+    `Clear all ${thread.length} thread entr${thread.length === 1 ? "y" : "ies"}?\n\nThis cannot be undone.`
+  );
+  if (!confirmed) return;
   thread.length = 0;
   renderThread();
   persistThread();
@@ -172,13 +176,34 @@ function renderCipherGrid(containerId, map) {
 }
 
 function copyToClipboard(text, btnId) {
-  navigator.clipboard.writeText(text).then(() => {
+  const showSuccess = () => {
     const btn = document.getElementById(btnId);
     const orig = btn.textContent;
     btn.textContent = "Copied ✓";
     btn.classList.add("copied");
     setTimeout(() => { btn.textContent = orig; btn.classList.remove("copied"); }, 1500);
-  });
+  };
+
+  // Primary: Clipboard API (may fail on file:// contexts)
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(showSuccess).catch(() => fallbackCopy(text, showSuccess));
+  } else {
+    fallbackCopy(text, showSuccess);
+  }
+}
+
+function fallbackCopy(text, onSuccess) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.left = "-9999px";
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand("copy");
+    onSuccess();
+  } catch { /* silent fail */ }
+  document.body.removeChild(ta);
 }
 
 // ══════════════════════════════════════════════
