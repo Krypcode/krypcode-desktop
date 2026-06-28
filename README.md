@@ -2,6 +2,9 @@
 
 Offline Cipher Map generator, builder, and translator. No internet required.
 
+This file can be downloaded as a DMG or EXE file from this link:
+https://krypcode.com/krypcode-desktop/
+
 ## Quick Start
 
 ```bash
