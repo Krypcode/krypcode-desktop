@@ -78,9 +78,14 @@ OPTIONS = {
         "CFBundleName": "Krypcode",
         "CFBundleDisplayName": "Krypcode Desktop",
         "CFBundleIdentifier": "com.krypcode.desktop",
-        "CFBundleVersion": "1.0.0",
-        "CFBundleShortVersionString": "1.0.0",
+        "CFBundleVersion": "1.1.0",
+        "CFBundleShortVersionString": "1.1.0",
         "CFBundleExecutable": "Krypcode",
+        # The UI handles these languages itself (ui/js/i18n.js); listing them
+        # lets macOS show its own panels, such as the save dialog, in Korean
+        # or Japanese too.
+        "CFBundleDevelopmentRegion": "en",
+        "CFBundleLocalizations": ["en", "ko", "ja"],
         "NSHighResolutionCapable": True,
         "NSRequiresAquaSystemAppearance": False,  # Allow dark mode
         "LSMinimumSystemVersion": "10.14",

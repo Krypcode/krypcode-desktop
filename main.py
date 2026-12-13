@@ -14,6 +14,7 @@ import platform
 import sys
 import webview
 from app.bridge import Bridge
+from app.i18n import PYWEBVIEW_TEXTS
 
 
 def _set_mac_icon(icon_path: str) -> None:
@@ -81,6 +82,7 @@ def main():
         min_size=(800, 700),
         resizable=True,
         text_select=True,
+        localization=PYWEBVIEW_TEXTS[bridge.get_language()],
     )
 
     if platform.system() == "Darwin" and os.path.exists(icon_path):

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="i18n-pending">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -13,8 +13,13 @@
     <header class="app-header">
       <div class="header-left">
         <h1 class="app-title">Krypcode <span class="app-title-sub">Desktop</span></h1>
-        <p class="app-tagline">Offline · No network · No storage</p>
+        <p class="app-tagline" data-i18n="app.tagline">Offline · No network · No storage</p>
       </div>
+      <select class="lang-select" id="lang-select" aria-label="Language" data-i18n-label="lang.label">
+        <option value="en" lang="en">English</option>
+        <option value="ko" lang="ko">한국어</option>
+        <option value="ja" lang="ja">日本語</option>
+      </select>
     </header>
 
     <!-- ── Body: Main + Thread Sidebar ── -->
@@ -26,13 +31,13 @@
         <!-- Tab Navigation -->
         <nav class="tab-nav">
           <button class="tab-btn active" data-tab="generate">
-            <span class="tab-icon">⬡</span> Generate
+            <span class="tab-icon">⬡</span> <span data-i18n="tab.generate">Generate</span>
           </button>
           <button class="tab-btn" data-tab="builder">
-            <span class="tab-icon">✎</span> Builder
+            <span class="tab-icon">✎</span> <span data-i18n="tab.builder">Builder</span>
           </button>
           <button class="tab-btn" data-tab="translate">
-            <span class="tab-icon">⇄</span> Translate
+            <span class="tab-icon">⇄</span> <span data-i18n="tab.translate">Translate</span>
           </button>
         </nav>
 
@@ -40,7 +45,7 @@
         <div class="tab-content active" id="tab-generate">
           <div class="empty-state" id="gen-empty">
             <div class="empty-icon">⬡</div>
-            <p>Click <strong>Generate</strong> to create a random Cipher Map</p>
+            <p data-i18n-html="gen.empty">Click <strong>Generate</strong> to create a random Cipher Map</p>
           </div>
 
           <div class="cipher-map-display" id="gen-map-display" style="display:none">
@@ -49,27 +54,27 @@
           </div>
 
           <div class="action-row">
-            <button class="btn btn-primary" id="gen-new-btn">Generate New</button>
-            <button class="btn btn-secondary" id="gen-save-svg-btn" disabled>Save as Image</button>
-            <button class="btn btn-secondary" id="gen-save-json-btn" disabled>Save as JSON</button>
+            <button class="btn btn-primary" id="gen-new-btn" data-i18n="gen.new">Generate New</button>
+            <button class="btn btn-secondary" id="gen-save-svg-btn" data-i18n="gen.saveImage" disabled>Save as Image</button>
+            <button class="btn btn-secondary" id="gen-save-json-btn" data-i18n="gen.saveJson" disabled>Save as JSON</button>
           </div>
 
           <div class="encrypt-section" id="gen-encrypt-section" style="display:none">
-            <div class="section-label">Encrypt with this map</div>
+            <div class="section-label" data-i18n="gen.encryptTitle">Encrypt with this map</div>
             <div class="form-group">
-              <label for="gen-plaintext">Message</label>
-              <textarea id="gen-plaintext" rows="4" placeholder="Type your secret message here (English & numbers only)..."></textarea>
-              <p class="hint">English letters, numbers, and common punctuation only.</p>
+              <label for="gen-plaintext" data-i18n="field.message">Message</label>
+              <textarea id="gen-plaintext" rows="4" placeholder="Type your secret message here (English & numbers only)..." data-i18n-placeholder="gen.placeholder"></textarea>
+              <p class="hint" data-i18n="hint.englishOnly">English letters, numbers, and common punctuation only.</p>
               <div class="validation-msg" id="gen-plaintext-msg"></div>
             </div>
-            <button class="btn btn-primary" id="gen-encrypt-btn">Encrypt</button>
+            <button class="btn btn-primary" id="gen-encrypt-btn" data-i18n="btn.encrypt">Encrypt</button>
 
             <div class="result-box" id="gen-result" style="display:none">
-              <div class="section-label">Encrypted Output</div>
+              <div class="section-label" data-i18n="section.encryptedOutput">Encrypted Output</div>
               <div class="output-text" id="gen-encrypted-output"></div>
               <div class="result-actions">
-                <button class="btn btn-tertiary" id="gen-copy-btn">Copy</button>
-                <button class="btn btn-secondary btn-small" id="gen-add-thread-btn">+ Add to Thread</button>
+                <button class="btn btn-tertiary" id="gen-copy-btn" data-i18n="btn.copy">Copy</button>
+                <button class="btn btn-secondary btn-small" id="gen-add-thread-btn" data-i18n="btn.addThread">+ Add to Thread</button>
               </div>
             </div>
           </div>
@@ -77,44 +82,44 @@
 
         <!-- ══ BUILDER TAB ══ -->
         <div class="tab-content" id="tab-builder">
-          <p class="builder-desc">
+          <p class="builder-desc" data-i18n="cb.desc">
             Define a unique code for each character. Codes must be 2–4 characters (lowercase letters and digits only), and each must be unique.
           </p>
 
           <div class="builder-actions">
-            <button class="btn btn-small btn-secondary" id="cb-random-fill">Random Fill (Empty)</button>
-            <button class="btn btn-small btn-tertiary" id="cb-random-all">Randomize All</button>
-            <button class="btn btn-small btn-tertiary" id="cb-reset">Reset All</button>
+            <button class="btn btn-small btn-secondary" id="cb-random-fill" data-i18n="cb.randomFill">Random Fill (Empty)</button>
+            <button class="btn btn-small btn-tertiary" id="cb-random-all" data-i18n="cb.randomAll">Randomize All</button>
+            <button class="btn btn-small btn-tertiary" id="cb-reset" data-i18n="cb.reset">Reset All</button>
           </div>
 
           <div class="builder-grid" id="cb-grid"></div>
           <div class="validation-msg" id="cb-validation"></div>
 
           <div class="action-row">
-            <button class="btn btn-primary btn-inactive" id="cb-proceed-btn">Proceed to Encrypt</button>
+            <button class="btn btn-primary btn-inactive" id="cb-proceed-btn" data-i18n="cb.proceed">Proceed to Encrypt</button>
           </div>
 
           <div class="encrypt-section" id="cb-encrypt-section" style="display:none">
-            <div class="section-label">Encrypt with your custom map</div>
+            <div class="section-label" data-i18n="cb.encryptTitle">Encrypt with your custom map</div>
             <div class="form-group">
-              <label for="cb-plaintext">Message</label>
-              <textarea id="cb-plaintext" rows="4" placeholder="Type your secret message here..."></textarea>
-              <p class="hint">English letters, numbers, and common punctuation only.</p>
+              <label for="cb-plaintext" data-i18n="field.message">Message</label>
+              <textarea id="cb-plaintext" rows="4" placeholder="Type your secret message here..." data-i18n-placeholder="cb.placeholder"></textarea>
+              <p class="hint" data-i18n="hint.englishOnly">English letters, numbers, and common punctuation only.</p>
               <div class="validation-msg" id="cb-plaintext-msg"></div>
             </div>
             <div class="action-row">
-              <button class="btn btn-primary" id="cb-encrypt-btn">Encrypt</button>
-              <button class="btn btn-secondary" id="cb-save-svg-btn">Save Map as Image</button>
-              <button class="btn btn-secondary" id="cb-save-json-btn">Save Map as JSON</button>
-              <button class="btn btn-tertiary" id="cb-back-btn">← Back</button>
+              <button class="btn btn-primary" id="cb-encrypt-btn" data-i18n="btn.encrypt">Encrypt</button>
+              <button class="btn btn-secondary" id="cb-save-svg-btn" data-i18n="cb.saveImage">Save Map as Image</button>
+              <button class="btn btn-secondary" id="cb-save-json-btn" data-i18n="cb.saveJson">Save Map as JSON</button>
+              <button class="btn btn-tertiary" id="cb-back-btn" data-i18n="btn.back">← Back</button>
             </div>
 
             <div class="result-box" id="cb-result" style="display:none">
-              <div class="section-label">Encrypted Output</div>
+              <div class="section-label" data-i18n="section.encryptedOutput">Encrypted Output</div>
               <div class="output-text" id="cb-encrypted-output"></div>
               <div class="result-actions">
-                <button class="btn btn-tertiary" id="cb-copy-btn">Copy</button>
-                <button class="btn btn-secondary btn-small" id="cb-add-thread-btn">+ Add to Thread</button>
+                <button class="btn btn-tertiary" id="cb-copy-btn" data-i18n="btn.copy">Copy</button>
+                <button class="btn btn-secondary btn-small" id="cb-add-thread-btn" data-i18n="btn.addThread">+ Add to Thread</button>
               </div>
             </div>
           </div>
@@ -122,31 +127,31 @@
 
         <!-- ══ TRANSLATE TAB ══ -->
         <div class="tab-content" id="tab-translate">
-          <p class="builder-desc">
+          <p class="builder-desc" data-i18n="tr.desc">
             Upload or paste a Cipher Map (JSON), then paste the encrypted text to decode it.
           </p>
 
           <div class="section-label">Cipher Map</div>
           <div class="action-row" style="margin-bottom:1rem">
-            <button class="btn btn-secondary" id="tr-upload-btn">Upload JSON File</button>
-            <span class="or-divider">or paste below</span>
+            <button class="btn btn-secondary" id="tr-upload-btn" data-i18n="tr.upload">Upload JSON File</button>
+            <span class="or-divider" data-i18n="tr.orPaste">or paste below</span>
           </div>
           <div class="form-group">
             <textarea id="tr-map-input" rows="3" placeholder='{"A":"x7k","B":"m2","C":"qp9f",...}'></textarea>
           </div>
           <div class="validation-msg" id="tr-map-status"></div>
 
-          <div class="section-label">Encrypted Text</div>
+          <div class="section-label" data-i18n="tr.encryptedText">Encrypted Text</div>
           <div class="form-group">
-            <textarea id="tr-encoded-input" rows="5" placeholder="Paste the encrypted text here..."></textarea>
+            <textarea id="tr-encoded-input" rows="5" placeholder="Paste the encrypted text here..." data-i18n-placeholder="tr.encodedPlaceholder"></textarea>
           </div>
 
-          <button class="btn btn-primary" id="tr-translate-btn" disabled>Translate</button>
+          <button class="btn btn-primary" id="tr-translate-btn" data-i18n="tr.translate" disabled>Translate</button>
 
           <div class="result-box" id="tr-result" style="display:none">
-            <div class="section-label">Decoded Result</div>
+            <div class="section-label" data-i18n="tr.decoded">Decoded Result</div>
             <div class="output-text" id="tr-decoded-output"></div>
-            <button class="btn btn-tertiary" id="tr-copy-btn">Copy</button>
+            <button class="btn btn-tertiary" id="tr-copy-btn" data-i18n="btn.copy">Copy</button>
           </div>
         </div>
 
@@ -155,19 +160,19 @@
       <!-- RIGHT: Thread Sidebar -->
       <aside class="thread-sidebar">
         <div class="thread-header">
-          <span class="thread-title">Thread</span>
+          <span class="thread-title" data-i18n="thread.title">Thread</span>
           <span class="thread-count" id="thread-count">0</span>
         </div>
 
         <div class="thread-list" id="thread-list">
           <div class="thread-empty" id="thread-empty">
-            <p>Encrypted messages will appear here</p>
+            <p data-i18n="thread.empty">Encrypted messages will appear here</p>
           </div>
         </div>
 
         <div class="thread-footer">
-          <button class="btn btn-secondary btn-small" id="thread-save-btn" disabled>Save Thread</button>
-          <button class="btn btn-tertiary btn-small" id="thread-clear-btn" disabled>Clear All</button>
+          <button class="btn btn-secondary btn-small" id="thread-save-btn" data-i18n="thread.save" disabled>Save Thread</button>
+          <button class="btn btn-tertiary btn-small" id="thread-clear-btn" data-i18n="thread.clear" disabled>Clear All</button>
         </div>
       </aside>
 
@@ -177,13 +182,14 @@
     <footer class="app-footer">
       <span>Krypcode Desktop</span>
       <span class="dot"></span>
-      <span>100% Offline</span>
+      <span data-i18n="footer.offline">100% Offline</span>
       <span class="dot"></span>
-      <span>No data leaves this device</span>
+      <span data-i18n="footer.local">No data leaves this device</span>
     </footer>
 
   </div><!-- /.app-shell -->
 
+  <script src="js/i18n.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

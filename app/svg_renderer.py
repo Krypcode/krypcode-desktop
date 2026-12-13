@@ -7,7 +7,10 @@ No external libraries needed — pure string generation.
 """
 
 
-def render_cipher_map_svg(cipher_map: dict[str, str]) -> str:
+def render_cipher_map_svg(
+    cipher_map: dict[str, str],
+    warning: str = "This map is your ONLY key. Save it securely.",
+) -> str:
     """
     Render a Cipher Map as an SVG string.
 
@@ -16,6 +19,7 @@ def render_cipher_map_svg(cipher_map: dict[str, str]) -> str:
 
     Args:
         cipher_map: Dict mapping characters to codes, e.g. {"A": "x7k", ...}
+        warning: The line under the title, in the UI language
 
     Returns:
         SVG markup as a string
@@ -59,7 +63,7 @@ def render_cipher_map_svg(cipher_map: dict[str, str]) -> str:
         f'<text x="{padding_x}" y="{padding_y + 32}" '
         f'fill="#9ca3af" font-size="11" '
         f'font-family="\'Courier New\', Courier, monospace">'
-        f"This map is your ONLY key. Save it securely.</text>"
+        f"{_escape(warning)}</text>"
     )
 
     # Grid cells

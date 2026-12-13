@@ -57,6 +57,24 @@ html, body {
 
 .app-title-sub { color: var(--accent-gold); font-weight: 400; }
 
+/* ── Language menu ── */
+.lang-select {
+  margin-left: auto;
+  padding: 0.35rem 0.6rem;
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  font-family: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.lang-select:hover,
+.lang-select:focus { outline: none; border-color: var(--border-gold); color: var(--text-primary); }
+
+/* Hidden until ui/js/i18n.js sets the language, so English does not flash first */
+html.i18n-pending .app-shell { visibility: hidden; }
+
 .app-tagline {
   font-size: 0.65rem;
   text-transform: uppercase;

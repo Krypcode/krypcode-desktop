@@ -17,8 +17,12 @@ let currentBuilderMap = null;
 
 const thread = [];  // Array of { id, time, text }
 
+// renderThread() takes the empty-state element out of the list while there are
+// entries, so keep a reference to it: looking it up again would find nothing.
+const threadEmpty = document.getElementById("thread-empty");
+
 function formatTime(date) {
-  return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  return date.toLocaleTimeString(currentLanguage, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 }
 
 function addToThread(encryptedText) {
@@ -35,7 +39,6 @@ function addToThread(encryptedText) {
 
 function renderThread() {
   const list = document.getElementById("thread-list");
-  const empty = document.getElementById("thread-empty");
   const count = document.getElementById("thread-count");
   const saveBtn = document.getElementById("thread-save-btn");
   const clearBtn = document.getElementById("thread-clear-btn");
@@ -43,15 +46,15 @@ function renderThread() {
   count.textContent = thread.length;
 
   if (thread.length === 0) {
-    empty.style.display = "";
+    threadEmpty.style.display = "";
     list.innerHTML = "";
-    list.appendChild(empty);
+    list.appendChild(threadEmpty);
     saveBtn.disabled = true;
     clearBtn.disabled = true;
     return;
   }
 
-  empty.style.display = "none";
+  threadEmpty.style.display = "none";
   saveBtn.disabled = false;
   clearBtn.disabled = false;
 
@@ -72,8 +75,8 @@ function renderThread() {
       </div>
       <div class="thread-entry-text" id="ttext-${entry.id}">${displayText}</div>
       <div class="thread-entry-actions">
-        <button class="btn btn-tertiary" onclick="copyThreadEntry(${entry.id})">Copy</button>
-        ${isLong ? `<button class="btn btn-tertiary" onclick="expandThreadEntry(${entry.id})">Expand</button>` : ""}
+        <button class="btn btn-tertiary" data-i18n="btn.copy" onclick="copyThreadEntry(${entry.id})">${t("btn.copy")}</button>
+        ${isLong ? `<button class="btn btn-tertiary" data-i18n="thread.expand" onclick="expandThreadEntry(${entry.id})">${t("thread.expand")}</button>` : ""}
         <button class="btn btn-tertiary" onclick="deleteThreadEntry(${entry.id})" style="color:#6b7280">✕</button>
       </div>
     `;
@@ -107,11 +110,11 @@ function expandThreadEntry(id) {
   if (textEl.classList.contains("expanded")) {
     textEl.textContent = entry.text.slice(0, 120) + "…";
     textEl.classList.remove("expanded");
-    if (btn) btn.textContent = "Expand";
+    if (btn) setText(btn, "thread.expand");
   } else {
     textEl.textContent = entry.text;
     textEl.classList.add("expanded");
-    if (btn) btn.textContent = "Collapse";
+    if (btn) setText(btn, "thread.collapse");
   }
 }
 
@@ -136,7 +139,7 @@ document.getElementById("thread-save-btn").addEventListener("click", async () =>
 document.getElementById("thread-clear-btn").addEventListener("click", () => {
   if (thread.length === 0) return;
   const confirmed = window.confirm(
-    `Clear all ${thread.length} thread entr${thread.length === 1 ? "y" : "ies"}?\n\nThis cannot be undone.`
+    t(thread.length === 1 ? "thread.confirmClear.one" : "thread.confirmClear", { n: thread.length })
   );
   if (!confirmed) return;
   thread.length = 0;
@@ -178,10 +181,9 @@ function renderCipherGrid(containerId, map) {
 function copyToClipboard(text, btnId) {
   const showSuccess = () => {
     const btn = document.getElementById(btnId);
-    const orig = btn.textContent;
-    btn.textContent = "Copied ✓";
+    setText(btn, "btn.copied");
     btn.classList.add("copied");
-    setTimeout(() => { btn.textContent = orig; btn.classList.remove("copied"); }, 1500);
+    setTimeout(() => { setText(btn, "btn.copy"); btn.classList.remove("copied"); }, 1500);
   };
 
   // Primary: Clipboard API (may fail on file:// contexts)
@@ -206,7 +208,7 @@ function keepEnglishOnly(textareaId, msgId) {
   textarea.addEventListener("input", () => {
     if (ENGLISH_ONLY.test(textarea.value)) return;
     textarea.value = textarea.value.replace(NOT_ENGLISH, "");
-    msg.textContent = "Message must contain only English characters, numbers, and basic punctuation.";
+    setText(msg, "msg.englishOnly");
     msg.className = "validation-msg error";
     clearTimeout(hideTimer);
     hideTimer = setTimeout(() => { msg.className = "validation-msg"; }, 3000);
@@ -287,7 +289,8 @@ function initBuilderGrid() {
     cell.dataset.char = char;
     cell.innerHTML =
       `<span class="builder-char">${char}</span>` +
-      `<input type="text" class="builder-input" data-char="${char}" maxlength="4" placeholder="code" />`;
+      `<input type="text" class="builder-input" data-char="${char}" maxlength="4" ` +
+      `placeholder="${t("cb.code")}" data-i18n-placeholder="cb.code" />`;
     grid.appendChild(cell);
   }
   grid.addEventListener("input", (e) => {
@@ -333,17 +336,17 @@ function validateBuilder() {
 
   const msg = document.getElementById("cb-validation");
   if (hasDups) {
-    msg.textContent = "⚠ Duplicate codes detected.";
+    setText(msg, "cb.duplicate");
     msg.className = "validation-msg error";
   } else if (hasPrefixes) {
-    msg.textContent = "⚠ A code must not start with another code (e.g. ab and abc). Change the marked codes.";
+    setText(msg, "cb.prefix");
     msg.className = "validation-msg error";
   } else if (!allFilled) {
     const filled = [...inputs].filter((i) => i.value.trim()).length;
-    msg.textContent = `${filled}/36 codes defined.`;
+    setText(msg, "cb.count", { filled });
     msg.className = "validation-msg info";
   } else {
-    msg.textContent = "✓ All codes valid and unique.";
+    setText(msg, "cb.valid");
     msg.className = "validation-msg valid";
   }
 
@@ -444,12 +447,12 @@ function tryParseTranslateMap() {
     const data = JSON.parse(raw);
     if (typeof data === "object" && !Array.isArray(data)) {
       translateMap = data;
-      status.textContent = `✓ Map loaded: ${Object.keys(data).length} mappings`;
+      setText(status, "tr.loaded", { count: Object.keys(data).length });
       status.className = "validation-msg valid";
     } else throw new Error();
   } catch {
     translateMap = null;
-    status.textContent = "⚠ Invalid JSON format";
+    setText(status, "tr.invalid");
     status.className = "validation-msg error";
   }
   updateTranslateStatus();
@@ -460,7 +463,17 @@ document.getElementById("tr-encoded-input").addEventListener("input", updateTran
 
 document.getElementById("tr-upload-btn").addEventListener("click", async () => {
   const json = await window.pywebview.api.load_json_file();
-  if (json) { document.getElementById("tr-map-input").value = json; tryParseTranslateMap(); }
+  if (!json) return;
+  // A file the Python side could not read comes back as {"error": "..."};
+  // a Cipher Map never has an "error" key.
+  if ("error" in JSON.parse(json)) {
+    const status = document.getElementById("tr-map-status");
+    setText(status, "tr.fileError");
+    status.className = "validation-msg error";
+    return;
+  }
+  document.getElementById("tr-map-input").value = json;
+  tryParseTranslateMap();
 });
 
 document.getElementById("tr-translate-btn").addEventListener("click", async () => {
@@ -477,13 +490,32 @@ document.getElementById("tr-copy-btn").addEventListener("click", () => {
 });
 
 // ══════════════════════════════════════════════
+// Language
+// ══════════════════════════════════════════════
+
+document.getElementById("lang-select").addEventListener("change", (e) => {
+  applyLanguage(e.target.value);
+  window.pywebview.api.set_language(currentLanguage);
+});
+
+// ══════════════════════════════════════════════
 // Init
 // ══════════════════════════════════════════════
 initBuilderGrid();
 
-// Load persisted thread once pywebview bridge is ready
-if (window.pywebview && window.pywebview.api) {
+// The page stays hidden until its language is set (html.i18n-pending), so it
+// does not flash English first. Show English if the bridge is slow to start.
+setTimeout(() => {
+  if (document.documentElement.classList.contains("i18n-pending")) applyLanguage("en");
+}, 1500);
+
+async function onBridgeReady() {
+  applyLanguage(await window.pywebview.api.get_language());
   loadThread();
+}
+
+if (window.pywebview && window.pywebview.api) {
+  onBridgeReady();
 } else {
-  window.addEventListener("pywebviewready", loadThread);
+  window.addEventListener("pywebviewready", onBridgeReady);
 }

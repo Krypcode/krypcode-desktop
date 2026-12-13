@@ -134,7 +134,17 @@ else:
 PYEOF
 
 # ═══════════════════════════════════════════════════════════
-# 4. Package as DMG
+# 4. Sign again
+#    Steps 2 and 3 change files after py2app signed the bundle, which
+#    leaves the signature invalid, and macOS calls a downloaded copy
+#    "damaged". Sign it again (ad hoc: there is no Developer ID).
+# ═══════════════════════════════════════════════════════════
+echo "▶ Signing (ad hoc)..."
+codesign --force --deep --sign - "$APP"
+codesign --verify --deep --strict "$APP"
+
+# ═══════════════════════════════════════════════════════════
+# 5. Package as DMG
 # ═══════════════════════════════════════════════════════════
 echo "▶ Creating DMG..."
 create-dmg \

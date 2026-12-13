@@ -14,6 +14,7 @@ from .cipher import (
     fill_codes,
     generate_cipher_map,
 )
+from .i18n import DEFAULT_LANGUAGE, LANGUAGES, PYWEBVIEW_TEXTS, TEXTS, system_language
 from .svg_renderer import render_cipher_map_svg
 
 # Store thread data in user home directory so it survives app packaging.
@@ -21,10 +22,43 @@ from .svg_renderer import render_cipher_map_svg
 _DATA_DIR = os.path.join(os.path.expanduser("~"), ".krypcode")
 os.makedirs(_DATA_DIR, exist_ok=True)
 THREAD_FILE = os.path.join(_DATA_DIR, "thread.json")
+SETTINGS_FILE = os.path.join(_DATA_DIR, "settings.json")
 
 
 class Bridge:
     """API bridge exposed to the frontend via window.pywebview.api"""
+
+    def __init__(self):
+        self._language = DEFAULT_LANGUAGE
+
+    def get_language(self) -> str:
+        """The UI language: the one picked before, else the system language."""
+        language = None
+        try:
+            with open(SETTINGS_FILE, "r", encoding="utf-8") as f:
+                language = json.load(f).get("language")
+        except (OSError, ValueError, AttributeError):
+            pass
+        self._language = language if language in LANGUAGES else system_language()
+        return self._language
+
+    def set_language(self, language: str) -> bool:
+        """Use and remember the language picked in the UI."""
+        if language not in LANGUAGES:
+            return False
+        self._language = language
+        # pywebview's own dialogs (confirm buttons, save dialog title)
+        for window in webview.windows:
+            window.localization.update(PYWEBVIEW_TEXTS[language])
+        try:
+            with open(SETTINGS_FILE, "w", encoding="utf-8") as f:
+                json.dump({"language": language}, f)
+            return True
+        except OSError:
+            return False
+
+    def _text(self, key: str) -> str:
+        return TEXTS[self._language][key]
 
     def generate_map(self) -> str:
         """Generate a random Cipher Map. Returns JSON string."""
@@ -75,14 +109,14 @@ class Bridge:
         except json.JSONDecodeError:
             return False
         try:
-            svg_content = render_cipher_map_svg(cipher_map)
+            svg_content = render_cipher_map_svg(cipher_map, warning=self._text("map_warning"))
         except Exception:
             return False
 
         try:
             result = webview.windows[0].create_file_dialog(
                 webview.SAVE_DIALOG,
-                file_types=("SVG Files (*.svg)",),
+                file_types=(self._text("svg_files"),),
                 save_filename="krypcode-cipher-map.svg",
             )
         except Exception:
@@ -108,7 +142,7 @@ class Bridge:
         try:
             result = webview.windows[0].create_file_dialog(
                 webview.SAVE_DIALOG,
-                file_types=("JSON Files (*.json)",),
+                file_types=(self._text("json_files"),),
                 save_filename="krypcode-cipher-map.json",
             )
         except Exception:
@@ -151,7 +185,7 @@ class Bridge:
         """Export the full thread as a plain text file via save dialog."""
         result = webview.windows[0].create_file_dialog(
             webview.SAVE_DIALOG,
-            file_types=("Text Files (*.txt)",),
+            file_types=(self._text("text_files"),),
             save_filename="krypcode-thread.txt",
         )
 
@@ -167,7 +201,7 @@ class Bridge:
         try:
             result = webview.windows[0].create_file_dialog(
                 webview.OPEN_DIALOG,
-                file_types=("JSON Files (*.json)",),
+                file_types=(self._text("json_files"),),
             )
         except Exception:
             return ""
