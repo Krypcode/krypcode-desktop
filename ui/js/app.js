@@ -192,6 +192,27 @@ function copyToClipboard(text, btnId) {
   }
 }
 
+// Messages may hold only English letters, digits and basic punctuation, the
+// same rule as the web app. Any other character (Korean, accented letters...)
+// has no code in a Cipher Map and would stay readable in the encrypted text,
+// so it is removed as it is typed or pasted.
+const ENGLISH_ONLY = /^[a-zA-Z0-9\s.,!?;:'"()\-]*$/;
+const NOT_ENGLISH = /[^a-zA-Z0-9\s.,!?;:'"()\-]/g;
+
+function keepEnglishOnly(textareaId, msgId) {
+  const textarea = document.getElementById(textareaId);
+  const msg = document.getElementById(msgId);
+  let hideTimer = null;
+  textarea.addEventListener("input", () => {
+    if (ENGLISH_ONLY.test(textarea.value)) return;
+    textarea.value = textarea.value.replace(NOT_ENGLISH, "");
+    msg.textContent = "Message must contain only English characters, numbers, and basic punctuation.";
+    msg.className = "validation-msg error";
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => { msg.className = "validation-msg"; }, 3000);
+  });
+}
+
 function fallbackCopy(text, onSuccess) {
   const ta = document.createElement("textarea");
   ta.value = text;
@@ -232,6 +253,8 @@ document.getElementById("gen-save-svg-btn").addEventListener("click", async () =
 document.getElementById("gen-save-json-btn").addEventListener("click", async () => {
   if (currentGenMap) await window.pywebview.api.save_json(JSON.stringify(currentGenMap));
 });
+
+keepEnglishOnly("gen-plaintext", "gen-plaintext-msg");
 
 document.getElementById("gen-encrypt-btn").addEventListener("click", async () => {
   const text = document.getElementById("gen-plaintext").value.trim();
@@ -277,33 +300,43 @@ function initBuilderGrid() {
 
 function validateBuilder() {
   const inputs = document.querySelectorAll(".builder-input");
-  const codes = {};
+  const cells = [];  // { code, cell } for every well-formed code
   let allFilled = true;
-  let hasDups = false;
-  const dupChars = new Set();
 
   document.querySelectorAll(".builder-cell").forEach((c) => c.classList.remove("duplicate", "invalid"));
 
   inputs.forEach((input) => {
-    const char = input.dataset.char;
     const code = input.value.trim();
     if (!code) { allFilled = false; return; }
     if (!/^[a-z0-9]{2,4}$/.test(code)) {
       input.closest(".builder-cell").classList.add("invalid");
       allFilled = false; return;
     }
-    if (codes[code]) { hasDups = true; dupChars.add(char); dupChars.add(codes[code]); }
-    else codes[code] = char;
+    cells.push({ code, cell: input.closest(".builder-cell") });
   });
 
-  dupChars.forEach((char) => {
-    const cell = document.querySelector(`.builder-cell[data-char="${char}"]`);
-    if (cell) cell.classList.add("duplicate");
-  });
+  // Codes must be unique and must not start with another code (e.g. ab and
+  // abc), otherwise the message cannot be decoded reliably.
+  let hasDups = false;
+  let hasPrefixes = false;
+  for (let i = 0; i < cells.length; i++) {
+    for (let j = i + 1; j < cells.length; j++) {
+      const a = cells[i].code;
+      const b = cells[j].code;
+      if (a === b) hasDups = true;
+      else if (a.startsWith(b) || b.startsWith(a)) hasPrefixes = true;
+      else continue;
+      cells[i].cell.classList.add("duplicate");
+      cells[j].cell.classList.add("duplicate");
+    }
+  }
 
   const msg = document.getElementById("cb-validation");
   if (hasDups) {
     msg.textContent = "⚠ Duplicate codes detected.";
+    msg.className = "validation-msg error";
+  } else if (hasPrefixes) {
+    msg.textContent = "⚠ A code must not start with another code (e.g. ab and abc). Change the marked codes.";
     msg.className = "validation-msg error";
   } else if (!allFilled) {
     const filled = [...inputs].filter((i) => i.value.trim()).length;
@@ -315,33 +348,28 @@ function validateBuilder() {
   }
 
   const btn = document.getElementById("cb-proceed-btn");
-  if (allFilled && !hasDups) btn.classList.remove("btn-inactive");
+  if (allFilled && !hasDups && !hasPrefixes) btn.classList.remove("btn-inactive");
   else btn.classList.add("btn-inactive");
 }
 
-function randomCode(used) {
-  const pool = "abcdefghijklmnopqrstuvwxyz0123456789";
-  let code;
-  do {
-    const len = Math.floor(Math.random() * 3) + 2;
-    code = "";
-    for (let i = 0; i < len; i++) code += pool[Math.floor(Math.random() * pool.length)];
-  } while (used.has(code));
-  return code;
-}
-
-document.getElementById("cb-random-fill").addEventListener("click", () => {
-  const used = new Set([...document.querySelectorAll(".builder-input")].filter(i => i.value.trim()).map(i => i.value.trim()));
-  document.querySelectorAll(".builder-input").forEach((input) => {
-    if (!input.value.trim()) { const c = randomCode(used); used.add(c); input.value = c; }
-  });
+// Random codes come from the Python side (app/cipher.py), the same
+// secure, prefix-free generator the Generate tab uses.
+document.getElementById("cb-random-fill").addEventListener("click", async () => {
+  const inputs = [...document.querySelectorAll(".builder-input")];
+  const used = inputs.map((i) => i.value.trim()).filter(Boolean);
+  const empty = inputs.filter((i) => !i.value.trim());
+  if (empty.length === 0) return;
+  const codes = JSON.parse(await window.pywebview.api.random_codes(JSON.stringify(used), empty.length));
+  if (!Array.isArray(codes)) return;
+  empty.forEach((input, n) => { input.value = codes[n]; });
   validateBuilder();
 });
 
-document.getElementById("cb-random-all").addEventListener("click", () => {
-  const used = new Set();
+document.getElementById("cb-random-all").addEventListener("click", async () => {
+  const map = JSON.parse(await window.pywebview.api.generate_map());
+  if (map.error) return;
   document.querySelectorAll(".builder-input").forEach((input) => {
-    const c = randomCode(used); used.add(c); input.value = c;
+    input.value = map[input.dataset.char];
   });
   validateBuilder();
 });
@@ -368,6 +396,8 @@ document.getElementById("cb-proceed-btn").addEventListener("click", () => {
 document.getElementById("cb-back-btn").addEventListener("click", () => {
   document.getElementById("cb-encrypt-section").style.display = "none";
 });
+
+keepEnglishOnly("cb-plaintext", "cb-plaintext-msg");
 
 document.getElementById("cb-encrypt-btn").addEventListener("click", async () => {
   const text = document.getElementById("cb-plaintext").value.trim();

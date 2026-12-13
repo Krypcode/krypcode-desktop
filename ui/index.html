@@ -60,6 +60,7 @@
               <label for="gen-plaintext">Message</label>
               <textarea id="gen-plaintext" rows="4" placeholder="Type your secret message here (English & numbers only)..."></textarea>
               <p class="hint">English letters, numbers, and common punctuation only.</p>
+              <div class="validation-msg" id="gen-plaintext-msg"></div>
             </div>
             <button class="btn btn-primary" id="gen-encrypt-btn">Encrypt</button>
 
@@ -98,6 +99,8 @@
             <div class="form-group">
               <label for="cb-plaintext">Message</label>
               <textarea id="cb-plaintext" rows="4" placeholder="Type your secret message here..."></textarea>
+              <p class="hint">English letters, numbers, and common punctuation only.</p>
+              <div class="validation-msg" id="cb-plaintext-msg"></div>
             </div>
             <div class="action-row">
               <button class="btn btn-primary" id="cb-encrypt-btn">Encrypt</button>

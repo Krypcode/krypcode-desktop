@@ -7,7 +7,13 @@ import json
 import os
 import webview
 
-from .cipher import generate_cipher_map, encode_with_cipher_map, decode_with_cipher_map
+from .cipher import (
+    CHARACTERS,
+    decode_with_cipher_map,
+    encode_with_cipher_map,
+    fill_codes,
+    generate_cipher_map,
+)
 from .svg_renderer import render_cipher_map_svg
 
 # Store thread data in user home directory so it survives app packaging.
@@ -27,6 +33,18 @@ class Bridge:
             return json.dumps(cipher_map)
         except Exception as e:
             return json.dumps({"error": f"Failed to generate map: {e}"})
+
+    def random_codes(self, used_json: str, count: int) -> str:
+        """Random codes for empty Builder cells, clear of the used codes and of each other.
+        Returns a JSON array string."""
+        try:
+            used = json.loads(used_json)
+            if not isinstance(used, list) or not all(isinstance(code, str) for code in used):
+                raise ValueError("used codes must be a list of strings")
+            count = max(0, min(int(count), len(CHARACTERS)))
+            return json.dumps(fill_codes(used, count))
+        except (ValueError, TypeError) as e:
+            return json.dumps({"error": f"Failed to generate codes: {e}"})
 
     def encode_text(self, text: str, cipher_map_json: str) -> str:
         """Encode plaintext using a Cipher Map."""
